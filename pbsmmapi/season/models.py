@@ -113,7 +113,7 @@ class Season(GenericProvisional, PBSMMGenericSeason):
     def endpoint(self):
         return PBSMM_SEASON_ENDPOINT
 
-    def _pre_save_update_fields(self, json_data, content):
+    def _pre_save_on_first_ingest(self, json_data, content):
         self.title = json_data["data"]["attributes"]["title"]
         self.ordinal = json_data["data"]["attributes"]["ordinal"]
         self.mm_content = content

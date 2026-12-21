@@ -19,43 +19,22 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
-    name: Lint ${{ matrix.python-version }}
+    name: Lint
     strategy:
       fail-fast: false
-      matrix:
-        python-version: ["3.12", "3.13"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7
-
-      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # ratchet:astral-sh/setup-uv@v10.2.0
-        with:
-          python-version: ${{ matrix.python-version }}
-
-      - name: Install dependencies
-        # Installing pip is required for the pre-commit action:
-        run: |
-          uv sync --dev
-          uv pip install pip
-
-      - uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # ratchet:pre-commit/action@v3.0.1
-        with:
-          extra_args: --all-files --verbose
-        env:
-          SKIP: no-commit-to-branch
+      - uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # ratchet:j178/prek-action@v3.1.2
 
   check:
     if: always()
     permissions:
       contents: read
-
     outputs:
       result: ${{ steps.all-green.outputs.result }}
-
     needs:
       - lint
-
     runs-on: ubuntu-latest
-
     steps:
       - name: Ensure all checks pass
         uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # ratchet:re-actors/alls-green@release/v1
@@ -70,26 +49,19 @@ jobs:
     environment: release
     permissions:
       id-token: write
-
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7
-
-      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # ratchet:astral-sh/setup-uv@v10.2.0
-
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # ratchet:astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.12"
-
       - name: Check version
         id: check-tag
         uses: samuelcolvin/check-python-version@ee87cddb8049d2694cc03badc8569765a05cef00 # ratchet:samuelcolvin/check-python-version@v5
         with:
           version_file_path: pbsmmapi/__init__.py
-
       - name: Install dependencies
         run: uv sync
-
       - name: Build library
         run: uv build
-
       - name: Upload package to PyPI
-        uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # ratchet:pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # ratchet:pypa/gh-action-pypi-publish@release/v1
